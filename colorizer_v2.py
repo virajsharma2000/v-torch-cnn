@@ -62,10 +62,10 @@ ds = ds[:100]
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = Colorizer().to(device = device)
 model.eval()
-model.load_state_dict(torch.load('/home/yash/code/v-torch-cnn/colorizer_weights.pth'))
+model.load_state_dict(torch.load('dist/colorizer_weights.pth'))
 transform1 = transforms.Compose([
     transforms.ToTensor(),
-    transforms.Grayscale(),
+    transforms.Grayscale(num_output_channels = 1),
     transforms.Resize((50, 50))
 ])
 
@@ -76,11 +76,12 @@ transform2 = transforms.Compose([
 
 
 
-image = Image.open('data/grayscale.jpeg')
-image = model(transform1(image).to(device = device)).to(device = device).unsqueeze(0)
+image1 = Image.open('data/grayscale_1_channel.jpeg')
+print()
+image2 = model(transform1(image1).to(device = device).unsqueeze(0)).to(device = device).squeeze()
 
-transform3 = transforms.Compose([transforms.ToPILImage(), transforms.Resize(int(image.shape[0]), int(image.shape[1].item()))])
-transform3(image).save('colorized.jpg')
+transform3 = transforms.Compose([transforms.ToPILImage(), transforms.Resize(image1.size)])
+transform3(image2).save('colorized.jpg')
 # Proper transform: convert to tensor and normalize (SVHN stats)
 
 #optimizer = optim.Adam(model.parameters(), lr = 1e-3)
