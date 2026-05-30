@@ -101,3 +101,5 @@ for e in range(29):
 torch.save(digit_classifier.state_dict(), 'digit_classifier_weights.pth')
 
 
+
+

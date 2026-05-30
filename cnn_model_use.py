@@ -53,18 +53,31 @@ class DigitClassifier(nn.Module):
      return y
     
 
-ds = load_dataset("svhn", 'cropped_digits')['test']
-ds.shuffle(seed = 46)
-ds = ds[:500]
+dst = load_dataset("svhn", 'cropped_digits')['test']
+dst.shuffle(seed = 46)
+ds = dst[:500]
 model = DigitClassifier().cuda()
 model.eval()
 
 model.load_state_dict(torch.load('digit_classifier_weights.pth'))
 
-transform = transforms.ToTensor()
+transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.4377, 0.4438, 0.4728], std=[0.1980, 0.2010, 0.1970])
+])
+
 prediction = model(torch.stack([transform(image) for image in ds['image']]).cuda())
-print(prediction)
-print(torch.tensor(ds['label']).cuda())
-testcases_result = (torch.argmax(prediction, dim = -1) == torch.tensor(ds['label']).cuda())
-print('correct answers', testcases_result.sum().item())
-print('total questions', testcases_result.shape[0])
+testcases_result1 = (torch.argmax(prediction, dim = -1) == torch.tensor(ds['label']).cuda())
+
+ds = dst[500:1000]
+
+transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.4377, 0.4438, 0.4728], std=[0.1980, 0.2010, 0.1970])
+])
+
+prediction = model(torch.stack([transform(image) for image in ds['image']]).cuda())
+
+testcases_result2 = torch.argmax(prediction, dim = -1) == torch.tensor(ds['label']).cuda()
+print('correct answers', torch.concatenate([testcases_result1, testcases_result2], dim = 0).sum().item())
+print('total questions', torch.concatenate([testcases_result1, testcases_result2], dim = 0).shape[0])
